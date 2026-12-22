@@ -49,6 +49,9 @@ here.
 - **Lint:** `subagent-inherits-nothing`.
 - **Not yet corrected:** `architect-reference/src/content/chapters/d1-03-subagent-invocation.mdx`
   quotes an earlier wording of the SDK page on the fresh start, without the exception for forks.
+  `glossary/terms/subagent.mdx` (line 9) and
+  `architect-reference/src/content/questions/d1-03-fresh-context-channel.mdx` (line 24) call the
+  prompt "the only inbound channel".
 
 ### C2 — A fork carries the conversation; `fork_session` does not start one
 
@@ -103,7 +106,7 @@ here.
 - **Left as it is:** "clean-room" in architect-reference `d2-04`, which names a clean
   configuration, not a reviewer.
 
-### C5 — "A critical but finite resource" is not the article's wording
+### C5 — "A critical but finite resource" is no longer the article's wording
 
 - **Was:** Context is "a critical but finite resource for AI agents".
 - **Now:** The chapters quote the article's own sentence: context "must be treated as a finite
@@ -152,8 +155,7 @@ here.
 ### C8 — What a cache read costs depends on the model
 
 - **Was:** "Reading from the cache (a cache hit) costs about **0.1×** the base input price — roughly
-  a tenth."; Claude Code bills cache reads "at roughly 10% of the standard input rate"; "caching
-  pays off after just one cache read".
+  a tenth."; Claude Code bills cache reads "at roughly 10% of the standard input rate".
 - **Now:** A 5-minute cache write costs 1.25× base input and a 1-hour write 2×. A cache read costs
   between 0.025× and 0.1×, depending on the model; the pricing page lists each model's rate. Caching
   pays for itself after one read with the 5-minute write and after two with the 1-hour write. Claude
@@ -169,7 +171,8 @@ here.
 - **Lint:** `cache-read-tenth`.
 - **Not yet corrected:** `handbook/src/content/chapters/ch16-enterprise-deployment.mdx` gives cache
   reads as about 90% off the input price, without the exceptions, at lines 121, 145, 174, 216 and
-  244.
+  244. So do `handbook/src/content/chapters/appendix-b-advanced-prompting-cost.mdx`, at lines 70 and
+  95, and `agentic-coding/src/content/chapters/03-prompting-as-specification.mdx`, at line 171.
 
 ### C9 — `/usage` shows an estimate; where the bill is depends on the account
 
@@ -232,7 +235,7 @@ here.
   and tool result" — as a per-session JSONL file".
 - **Now:** The transcript is a JSONL file. Each line is a JSON object: a message, a tool use or
   result, a record of a request Claude Code sent the model, or a metadata entry. The entry format
-  is internal to Claude Code and changes between versions. The quoted words were not on the page
+  is internal to Claude Code and changes between versions. The quoted words are no longer on the page
   the chapter cited, which lists messages, tool calls and tool results, and also the system prompt,
   tool definitions and request parameters.
 - **Evidence:**

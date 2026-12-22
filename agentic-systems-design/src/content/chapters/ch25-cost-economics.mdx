@@ -102,7 +102,7 @@ After reducing expensive token or tool volume and improving reuse, two levers ch
 The first is **model-tier routing**. Anthropic's pricing page advises agent builders to start with an Opus model for most workloads, then try a lower effort level or a lower-cost model, and compare the cost per completed task.<Tag kind="official" /><Citation src="anthropic-pricing" /> Treat that as a starting point and use evals to choose the cheapest model that clears each subtask. A classification or extraction step may not need the same tier as complex reasoning; the point is to measure quality per subtask instead of assigning the most expensive model to the whole run by default.
 
 <MarginNote variant="tip" label="Tip">
-Render the tier ladder as a routing example, not a price list. Treat the pricing page as volatile. If you need absolute prices, fetch them live; do not carry a remembered figure into a cost model. The lineup also evolves — treat the named tiers as a qualitative capability choice, not a complete or fixed roster.
+Explain model routing with an example, not with a price list. Treat the pricing page as volatile. If you need absolute prices, fetch them live; do not carry a remembered figure into a cost model. The lineup also evolves — treat the named tiers as a qualitative capability choice, not a complete or fixed roster.
 </MarginNote>
 
 The second is the **Batch API**, for work that is not time-sensitive. It "allows asynchronous processing of large volumes of requests with a 50% discount on both input and output tokens"<Tag kind="official" /><Citation src="anthropic-pricing" /> — corroborated on the feature's own documentation, which describes processing large volumes "while reducing costs by 50% and increasing throughput."<Tag kind="official" /><Citation src="anthropic-batch-processing" /> The trade is latency for price: you give up real-time response and get half off. An overnight evaluation run, a bulk re-classification, a backfill — none of these needs to answer in seconds, and all of them halve in cost by going through the batch path.
@@ -167,7 +167,7 @@ Take an agent you run or have read about. Estimate where its bill goes across un
 </Practice>
 
 <Practice id="ch25-pr-2" difficulty="3">
-The chapter states current cache economics as ratios and the model ladder qualitatively, while avoiding a universal input-to-output ratio. Explain why a fixed ratio would confuse workload shape with a law. Then describe how you would fetch live rates, collect usage by token class and non-token charge, and reconcile the resulting model with authoritative billing.
+The chapter states current cache economics as ratios and model routing qualitatively, while avoiding a universal input-to-output ratio. Explain why a fixed ratio would confuse workload shape with a law. Then describe how you would fetch live rates, collect usage by token class and non-token charge, and reconcile the resulting model with authoritative billing.
 </Practice>
 
 <ExerciseSolutions>
