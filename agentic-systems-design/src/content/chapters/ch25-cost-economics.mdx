@@ -69,7 +69,7 @@ A cost model that keeps token classes and non-token charges separate: uncached i
 
 When repeated input is material, prompt caching is a powerful lever. It stores reusable prompt prefixes server-side, and its economics are a sharp **asymmetry** between writing the cache and reading it.
 
-The current first-party multipliers are worth stating exactly: a 5-minute cache write costs **1.25×** base input, a 1-hour write costs **2×**, and a cache read costs **0.1×** on most models and less on some; the pricing page lists the per-model exceptions.<Tag kind="official" /><Citation src="anthropic-prompt-caching" /><Citation src="anthropic-pricing" /> A hit refreshes the applicable TTL at no additional charge, so reuse within that window amortizes the write.
+The current first-party multipliers are worth stating exactly: a 5-minute cache write costs **1.25×** base input, a 1-hour write costs **2×**, and a cache read costs between **0.025×** and **0.1×**, depending on the model; the pricing page lists each model's rate.<Tag kind="official" /><Citation src="anthropic-prompt-caching" /><Citation src="anthropic-pricing" /> A hit refreshes the applicable TTL at no additional charge, so reuse within that window amortizes the write.
 
 The break-even follows from those numbers: caching pays after one read for the 5-minute duration and after two reads for the 1-hour duration.<Tag kind="official" /><Citation src="anthropic-pricing" /> The structural move is to stabilize a genuinely reusable prefix — system instructions, tool definitions, or a fixed document set — and choose a TTL whose expected reuse justifies its write premium. If the prefix changes before reuse or requests arrive outside the TTL, caching may not be the winning term.
 
@@ -99,7 +99,7 @@ This is also why this chapter, not the orchestration ones, is the honest home fo
 
 After reducing expensive token or tool volume and improving reuse, two levers change the rates applied to work that remains.
 
-The first is **model-tier routing**. Anthropic's guidance is to "Choose Haiku for simple tasks, Sonnet for most production workloads, and Opus for the most complex reasoning."<Tag kind="official" /><Citation src="anthropic-pricing" /> Treat that as a qualitative routing guide and use evals to choose the cheapest model that clears each subtask. A classification or extraction step may not need the same tier as complex reasoning; the point is to measure quality per subtask instead of assigning the most expensive model to the whole run by default.
+The first is **model-tier routing**. Anthropic's pricing page advises agent builders to start with an Opus model for most workloads, then try a lower effort level or a lower-cost model, and compare the cost per completed task.<Tag kind="official" /><Citation src="anthropic-pricing" /> Treat that as a starting point and use evals to choose the cheapest model that clears each subtask. A classification or extraction step may not need the same tier as complex reasoning; the point is to measure quality per subtask instead of assigning the most expensive model to the whole run by default.
 
 <MarginNote variant="tip" label="Tip">
 Render the tier ladder as a routing example, not a price list. Treat the pricing page as volatile. If you need absolute prices, fetch them live; do not carry a remembered figure into a cost model. The lineup also evolves — treat the named tiers as a qualitative capability choice, not a complete or fixed roster.
@@ -146,7 +146,7 @@ Notice the architecture question came after measurement. The cost surface turned
 ## Quick reference
 
 - **The premise:** cost is workload-shaped — separate uncached input, cache writes, cache reads, output, tool/runtime charges, model, and pricing modifiers before naming a driver.<Citation src="anthropic-pricing" />
-- **Cache asymmetry:** 5-minute writes cost 1.25× base input, 1-hour writes 2×, and reads 0.1× on most models; break-even is one or two reads respectively, provided the prefix matches within the TTL.<Citation src="anthropic-prompt-caching" /><Citation src="anthropic-pricing" />
+- **Cache asymmetry:** 5-minute writes cost 1.25× base input, 1-hour writes 2×, and reads 0.025× to 0.1×, depending on the model; break-even is one or two reads respectively, provided the prefix matches within the TTL.<Citation src="anthropic-prompt-caching" /><Citation src="anthropic-pricing" />
 - **Cache health = cost signal:** a high read-to-creation ratio means caching is working; high creation can reflect prefix churn, TTL expiry, or too little reuse and needs diagnosis.<Citation src="claude-code-prompt-caching" />
 - **Multi-agent burn:** Anthropic measured ~4× (single agent) and ~15× (multi-agent) the tokens of a chat, with "token usage by itself explains 80% of the variance" — a cost-modeling input on *their* workload, not a universal constant or a flat anti-pattern.<Citation src="anthropic-multi-agent-research" />
 - **Rate levers:** route the cheapest model that clears each subtask (qualitative — fetch live prices) and push non-urgent work through the 50% Batch API.<Citation src="anthropic-pricing" /><Citation src="anthropic-batch-processing" />

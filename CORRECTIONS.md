@@ -18,7 +18,12 @@ enough of its wording to search for; the corrected form; and the evidence that d
 
 ## 2026-11-15 — Agentic Systems Design: sub-agents, context assembly, observability, cost
 
-Pages read on 2026-11-15. The old sentences and the new ones were given, unlabelled and in random
+Pages read on 2026-11-15, and again on 2026-12-22, before the merge. On the second reading 12 of the 39
+evidence quotations no longer stood on their page. Each was replaced by the page's wording of that day,
+so every line under "Evidence" is on its page as read on 2026-12-22. The corrected form changed with
+the evidence in C3, C8 and C10, and C13 was added.
+
+On the first reading, the old sentences and the new ones were given, unlabelled and in random
 order, to checkers that saw only the vendor pages; a script then looked up every quotation the
 checkers returned in the page files. Where a checker had judged an old sentence against a page other
 than the one the sentence cited, the cited page was fetched as well and searched. Three old
@@ -36,12 +41,14 @@ here.
   the CLAUDE.md files, a git-status snapshot and any preloaded skills. Its final message returns on
   completion; direction, resumption and messages between named agents can also cross the boundary.
 - **Evidence:**
-  - "Unless the subagent is a fork, its context window starts fresh, with no parent conversation, but isn't empty." — [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents)
+  - "A non-fork subagent's initial context contains:" — [Create custom subagents](https://code.claude.com/docs/en/sub-agents)
+  - The list under that sentence names the system prompt, the task message, the CLAUDE.md files, the
+    git status, preloaded skills and a roster of the other named agents.
   - "Each subagent starts with a fresh, isolated context window. It doesn't see your conversation history, the skills you've already invoked, or the files Claude has already read." — [Create custom subagents](https://code.claude.com/docs/en/sub-agents)
 - **Changed:** `ch12-beyond-one-agent`, `ch18-sub-agents`, figure `subagent-isolation`.
 - **Lint:** `subagent-inherits-nothing`.
 - **Not yet corrected:** `architect-reference/src/content/chapters/d1-03-subagent-invocation.mdx`
-  quotes an earlier wording of the first sentence above, without the exception for forks.
+  quotes an earlier wording of the SDK page on the fresh start, without the exception for forks.
 
 ### C2 — A fork carries the conversation; `fork_session` does not start one
 
@@ -70,11 +77,11 @@ here.
 - **Was:** "A sub-agent runs the same model you already have"; "It is the same model with no extra
   ability".
 - **Now:** A sub-agent runs on the conversation's model by default, and its definition can name
-  another model. It also has its own system prompt, tool access and permissions. The chapters say
-  instead that any capability a sub-agent adds comes from how it is configured.
+  another model. It also has its own system prompt and tool access, and runs under the user's permission
+  rules. The chapters say instead that any capability a sub-agent adds comes from how it is configured.
 - **Evidence:**
   - "By default, a subagent you define runs on the same model as the conversation that starts it. To choose its model yourself, set the `model` field in its definition to one of these values:" — [Create custom subagents](https://code.claude.com/docs/en/sub-agents)
-  - "Each subagent runs in its own context window with a custom system prompt, specific tool access, and independent permissions." — [Create custom subagents](https://code.claude.com/docs/en/sub-agents)
+  - "Each subagent runs in its own context window with a custom system prompt, specific tool access, and your permission rules." — [Create custom subagents](https://code.claude.com/docs/en/sub-agents)
 - **Changed:** `ch18-sub-agents`; the same point in `ch12-beyond-one-agent` and
   `ch20-composing-tools-orchestration`.
 - **Lint:** `subagent-same-model`.
@@ -116,8 +123,8 @@ here.
   metrics as the `gen_ai.client.inference.usage.*` counters. Claude Code's own telemetry sets no
   `gen_ai.usage.*` attributes.
 - **Evidence:**
-  - "Status: Development" — [Semantic conventions for generative AI metrics](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-metrics.md)
-  - "Inference token metrics (`gen_ai.client.inference.usage.*` counters and `gen_ai.client.inference.operation.*` histograms) are defined in Inference Token Metrics." — [Semantic conventions for generative AI metrics](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-metrics.md)
+  - "Status: Development" — [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md)
+  - "Usage (`gen_ai.client.inference.usage.*` counters) are the primary instruments for measuring token consumption." — [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/README.md)
   - "Claude Code doesn't set `gen_ai.usage.*` attributes." — [Monitoring](https://code.claude.com/docs/en/monitoring-usage)
 - **Changed:** `ch24-observability`.
 - **Lint:** `otel-token-usage-metric`.
@@ -135,27 +142,28 @@ here.
   accurate to the GitHub issue it came from, but that issue was closed as not planned, and the
   vendor's page now describes the behavior.
 - **Evidence:**
-  - "By design, this invalidates the conversation layer: the next request has a new, shorter history that doesn't share a prefix with the old one." — [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
-  - "System prompt: the next request reads this layer from the cache, unless a resumed conversation kept a system prompt that is now out of date." — [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
+  - "This invalidates the conversation layer: the next request has a new, shorter history that doesn't share a prefix with the old one." — [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
+  - "System prompt: when the conversation's prompt is current, the next request reads this layer from the cache." — [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
   - "In both the warm and cold cases, the turn after compaction rebuilds the conversation cache for only the much shorter history, so that turn isn't the slow part." — [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
 - **Changed:** `ch09-context-assembly`.
 - **Lint:** `compaction-guaranteed-stale`.
 - **Left as it is:** "compaction can invalidate the cache", which the page supports.
 
-### C8 — A cache read costs 0.1× on most models, not on all
+### C8 — What a cache read costs depends on the model
 
 - **Was:** "Reading from the cache (a cache hit) costs about **0.1×** the base input price — roughly
   a tenth."; Claude Code bills cache reads "at roughly 10% of the standard input rate"; "caching
   pays off after just one cache read".
 - **Now:** A 5-minute cache write costs 1.25× base input and a 1-hour write 2×. A cache read costs
-  0.1× on most models and less on some; the pricing page lists which. Caching pays for itself after
-  one read with the 5-minute write and after two with the 1-hour write. Claude Code's page gives no
-  percentage: it bills a cache read at the model's cached token rate.
+  between 0.025× and 0.1×, depending on the model; the pricing page lists each model's rate. Caching
+  pays for itself after one read with the 5-minute write and after two with the 1-hour write. Claude
+  Code's page gives no percentage: it bills a cache read at the model's cached token rate.
 - **Evidence:**
-  - "0.1x base input price on most models" — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+  - "0.025x to 0.1x base input price" — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+  - "What a cache hit costs depends on the model:" — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+  - "Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price." — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
   - "All other models use the standard 0.1x multiplier." — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
-  - "5-minute duration (1.25x write): after one cache read" — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
-  - "1-hour duration (2x write): after two cache reads" — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+  - "The 5-minute cache saves money after one read, and the 1-hour cache after two." — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
   - "Tokens served from cache on this turn, billed at the model's cached token rate, below the standard input rate" — [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching)
 - **Changed:** `ch25-cost-economics`, figure `cost-levers`.
 - **Lint:** `cache-read-tenth`.
@@ -174,7 +182,7 @@ here.
   surface.
 - **Evidence:**
   - "Claude Code computes the dollar figure locally from token counts at list price, unless a `modelPricing` table is in effect." — [Manage costs effectively](https://code.claude.com/docs/en/costs)
-  - "The figures are still estimates, not an invoice." — [Manage costs effectively](https://code.claude.com/docs/en/costs)
+  - "The figure is an estimate, so for authoritative billing see Manage costs for your organization." — [Manage costs effectively](https://code.claude.com/docs/en/costs)
   - "Which controls you have depends on how your organization accesses Claude Code: a Claude for Teams or Enterprise plan, the Claude Console, or a cloud provider." — [Manage costs effectively](https://code.claude.com/docs/en/costs)
 - **Changed:** `ch24-observability`.
 - **Lint:** `usage-actual-bill-quote`.
@@ -187,16 +195,16 @@ here.
   app (not Actions user)" for its commits to be attributable.
 - **Now:** Commits carry a `Co-Authored-By` trailer by default, and the `attribution` setting
   changes or hides it; the quoted words are not on the vendor's pages. The trailer names the model
-  in use, not the session. Only a commit from a cloud or Remote Control session also carries a
-  `Claude-Session` trailer with the session's link; any other run link has to be stored. In GitHub
-  Actions, the GitHub App or a custom app token matters because GitHub does not trigger workflows on
-  commits made with the default `GITHUB_TOKEN`; the page does not tie it to attribution.
+  in use, not the session. Only in a cloud or Remote Control session does Claude Code also tell Claude
+  to add a `Claude-Session` trailer with the session's link; any other run link has to be stored. In
+  GitHub Actions, the GitHub App or a custom app token matters because GitHub does not trigger
+  workflows on commits made with the default `GITHUB_TOKEN`; the page does not tie it to attribution.
 - **Evidence:**
   - "Commits get a git trailer such as `Co-Authored-By` by default; pull request descriptions get plain text." — [All settings](https://code.claude.com/docs/en/settings-reference)
   - "Change or hide the trailer Claude Code adds to commits" — [All settings](https://code.claude.com/docs/en/settings-reference)
-  - "The name is the model in use when the commit is made, such as `Claude Sonnet 5`." — [All settings](https://code.claude.com/docs/en/settings-reference)
+  - "`<name>` is the model name, such as `Claude Sonnet 5`." — [All settings](https://code.claude.com/docs/en/settings-reference)
   - "Omit the claude.ai session link from cloud and Remote Control commits" — [All settings](https://code.claude.com/docs/en/settings-reference)
-  - "Claude Code adds the link as a `Claude-Session` trailer on commits and as a link in pull request descriptions." — [All settings](https://code.claude.com/docs/en/settings-reference)
+  - "Choose whether Claude Code tells Claude to add the claude.ai session link to commits and pull requests from a cloud or Remote Control session. The setting covers a `Claude-Session` trailer on commits and a URL in pull request descriptions." — [All settings](https://code.claude.com/docs/en/settings-reference)
   - "GitHub doesn't trigger workflows on commits made with the default `GITHUB_TOKEN`." — [Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions)
 - **Changed:** `ch24-observability`.
 - **Lint:** `attribution-trailer-handle`.
@@ -236,3 +244,17 @@ here.
   error.
 - **Not a correction:** "one JSON-safe object per line". The SessionStore page uses the same words:
   - "Entries are JSON-safe objects, one per line in the local JSONL." — [Persist sessions to external storage](https://code.claude.com/docs/en/agent-sdk/session-storage)
+
+### C13 — The pricing page no longer sorts the tiers by task
+
+- **Was:** "Anthropic's guidance is to "Choose Haiku for simple tasks, Sonnet for most production
+  workloads, and Opus for the most complex reasoning.""
+- **Now:** The page advises agent builders to start with an Opus model for most workloads, then to try a
+  lower effort level or a lower-cost model, and to compare the cost per completed task. The quotation
+  stood on the page on 2026-11-15 and is gone from it on 2026-12-22. The chapter's own advice is
+  unchanged: use evals to choose the cheapest model that clears each subtask.
+- **Evidence:**
+  - "Use appropriate models: Start with Claude Opus 5.6 for most workloads." — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+  - "Then, try a lower effort level or a lower-cost model (Claude Sonnet 5.6 or Claude Haiku 5.5)." — [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+- **Changed:** `ch25-cost-economics`.
+- **Lint:** `pricing-tier-by-task-quote`.
